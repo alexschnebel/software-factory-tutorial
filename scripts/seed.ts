@@ -2003,6 +2003,59 @@ This course is still in draft while the cluster examples are rewritten against t
     `Created ${countRows(schema.comments)} lesson comments across ${countRows(schema.comments, isNull(schema.comments.parentId))} threads.`
   );
 
+  // ─── Bookmarks and Notes ───
+  // Only enrolled students have them, and each is private to its student.
+
+  db.insert(schema.bookmarks)
+    .values([
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[2],
+        createdAt: daysAgo(30),
+      },
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[7],
+        createdAt: daysAgo(3),
+      },
+      {
+        userId: students[3].id,
+        lessonId: course2LessonIds[2],
+        createdAt: daysAgo(9),
+      },
+    ])
+    .run();
+
+  db.insert(schema.notes)
+    .values([
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[2],
+        body: "Use npx tsc, not a global install.\n\n* keeps the version pinned to the project",
+        createdAt: daysAgo(29),
+        updatedAt: daysAgo(5),
+      },
+      {
+        userId: students[0].id,
+        lessonId: course1LessonIds[3],
+        body: "Come back to strict mode after the generics lesson.",
+        createdAt: daysAgo(4),
+        updatedAt: daysAgo(4),
+      },
+      {
+        userId: students[3].id,
+        lessonId: course2LessonIds[2],
+        body: "400 = malformed, 422 = well-formed but invalid?",
+        createdAt: daysAgo(9),
+        updatedAt: daysAgo(9),
+      },
+    ])
+    .run();
+
+  console.log(
+    `Created ${countRows(schema.bookmarks)} bookmarks and ${countRows(schema.notes)} notes.`
+  );
+
   // ─── Lesson Progress ───
 
   // Helper to mark lessons as complete
@@ -2849,6 +2902,9 @@ This course is still in draft while the cluster examples are rewritten against t
   console.log(`  Enrollments: ${countRows(schema.enrollments)}`);
   console.log(`  Course ratings: ${countRows(schema.courseRatings)}`);
   console.log(`  Lesson comments: ${countRows(schema.comments)}`);
+  console.log(
+    `  Bookmarks: ${countRows(schema.bookmarks)}, notes: ${countRows(schema.notes)}`
+  );
   console.log(
     `  Lesson progress: ${countRows(schema.lessonProgress)} (${countRows(schema.lessonProgress, eq(schema.lessonProgress.status, LessonProgressStatus.Completed))} completed)`
   );
